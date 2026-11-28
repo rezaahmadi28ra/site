@@ -1,0 +1,1950 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رانندگی بی‌نهایت - ۴ لاین</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { overflow: hidden; font-family: Vazirmatn, Tahoma, sans-serif; background: #000; direction: rtl; }
+    #game { width: 100vw; height: 100vh; }
+    #startMenu {
+      position: fixed; inset: 0; z-index: 100;
+      background:
+        radial-gradient(ellipse 70% 50% at 15% 0%, rgba(230,57,70,0.12), transparent 50%),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(230,57,70,0.08), transparent 45%),
+        linear-gradient(160deg, #0a0a0a 0%, #141414 50%, #0a0a0a 100%);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 16px 20px 28px; overflow-y: auto; gap: 14px;
+    }
+    #startMenu::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 28px 28px; opacity: 0.6;
+    }
+    .menu-topbar {
+      width: min(1100px, 100%); display: flex; align-items: center;
+      justify-content: flex-end; gap: 12px; z-index: 2; flex-wrap: wrap;
+    }
+    .money-chip {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(20, 20, 20, 0.9);
+      border: 1px solid rgba(230, 57, 70, 0.4); border-radius: 999px;
+      padding: 10px 18px; color: #fff; font-weight: 700; font-size: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .money-chip .ico {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(145deg, #ff4d5a, #e63946);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900;
+    }
+    .menu-grid {
+      width: min(1100px, 100%); display: grid;
+      grid-template-columns: 1fr auto 1fr; gap: 18px; z-index: 2; align-items: start;
+    }
+    @media (max-width: 960px) {
+      .menu-grid { grid-template-columns: 1fr; }
+    }
+    .menu-left, .menu-right {
+      background: #1c1c1c;
+      border-radius: 18px; padding: 20px;
+      border: 1px solid #2a2a2a; color: #fff;
+      max-height: 78vh; overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .menu-left:hover, .menu-right:hover {
+      border-color: #e63946;
+      box-shadow: 0 10px 30px rgba(230, 57, 70, 0.15);
+    }
+    .menu-left h2, .menu-right h2 {
+      font-size: 15px; margin-bottom: 14px; text-align: center;
+      color: #fff; font-weight: 700;
+    }
+    .setting-group { margin-bottom: 12px; }
+    .setting-group label {
+      display: block; margin-bottom: 5px; font-size: 12px;
+      color: #aaaaaa; font-weight: 500;
+    }
+    .setting-group select, .setting-group input[type="color"], .setting-group input[type="text"] {
+      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #333;
+      background: #141414; color: #fff; font-family: Vazirmatn; font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .setting-group select:focus, .setting-group input[type="text"]:focus {
+      outline: none; border-color: rgba(230, 57, 70, 0.65);
+      box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.15);
+    }
+    .start-col {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 14px; padding-top: 12px;
+    }
+    #startBtn {
+      width: 150px; height: 150px; border-radius: 50%;
+      background: linear-gradient(145deg, #ff4d5a, #e63946);
+      border: 3px solid rgba(230, 57, 70, 0.5);
+      font-size: 26px; font-weight: 900; color: #fff;
+      cursor: pointer; font-family: Vazirmatn;
+      box-shadow: 0 0 0 6px rgba(230, 57, 70, 0.12), 0 16px 40px rgba(230, 57, 70, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    #startBtn:hover:not(:disabled) {
+      transform: scale(1.07);
+      background: linear-gradient(145deg, #ff6b6b, #ff4d5a);
+      box-shadow: 0 0 0 8px rgba(230, 57, 70, 0.18), 0 20px 50px rgba(230, 57, 70, 0.45);
+    }
+    #startBtn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+    .tile-row {
+      width: min(1100px, 100%); display: flex; gap: 12px; justify-content: center;
+      flex-wrap: wrap; z-index: 2;
+    }
+    .menu-tile {
+      width: 120px; height: 100px; border-radius: 14px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; color: #fff; font-size: 13px; font-weight: 700;
+      border: 1px solid #333;
+      background: #1c1c1c;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .menu-tile:hover {
+      transform: translateY(-3px);
+      border-color: #e63946;
+      box-shadow: 0 10px 28px rgba(230, 57, 70, 0.2);
+    }
+    .menu-tile .tile-ico { font-size: 26px; line-height: 1; }
+    .menu-tile small { font-weight: 500; color: #aaaaaa; font-size: 11px; }
+    .custom-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 0; border-bottom: 1px solid #2a2a2a;
+      font-size: 13px;
+    }
+    .custom-row button {
+      padding: 7px 12px; border: none; border-radius: 10px; cursor: pointer;
+      font-family: Vazirmatn; font-size: 12px; font-weight: 700;
+      background: #e63946; color: #fff;
+    }
+    .custom-row button:hover { background: #ff4d5a; }
+    .custom-row button.on { background: #22c55e; color: #fff; }
+    .custom-row button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #previewBox {
+      height: 150px; border-radius: 14px;
+      background: radial-gradient(circle at 50% 30%, #1c1c1c, #0a0a0a);
+      border: 1px solid #2a2a2a; margin-bottom: 12px; overflow: hidden;
+    }
+    .mission-item {
+      background: #141414; border-radius: 12px; padding: 10px 12px;
+      margin-bottom: 8px; font-size: 12px; line-height: 1.5;
+      border: 1px solid #2a2a2a;
+    }
+    .mission-item.done { opacity: 0.5; }
+    .mission-item .rew { color: #e63946; }
+    .week-day {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
+      background: #141414; border: 1px solid #2a2a2a;
+      font-size: 13px;
+    }
+    .week-day button {
+      padding: 6px 12px; border: none; border-radius: 8px; cursor: pointer;
+      font-family: Vazirmatn; font-size: 12px; font-weight: 700;
+      background: #e63946; color: #fff;
+    }
+    .week-day button:hover { background: #ff4d5a; }
+    .week-day button:disabled { opacity: 0.45; cursor: not-allowed; background: #333; color: #aaaaaa; }
+    .panel-modal {
+      display: none; position: fixed; inset: 0; z-index: 110;
+      background: rgba(0,0,0,0.75); align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .panel-modal.show { display: flex; }
+    .panel-box {
+      width: min(420px, 94vw); max-height: 80vh; overflow-y: auto;
+      background: #1c1c1c;
+      border-radius: 18px; padding: 22px; color: #fff;
+      border: 1px solid #2a2a2a;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .panel-box h3 {
+      text-align: center; margin-bottom: 14px; font-size: 18px; color: #fff;
+    }
+    .panel-box h3::after {
+      content: ""; display: block; height: 2px; margin-top: 10px;
+      background: linear-gradient(to left, transparent, #e63946);
+    }
+    .panel-close {
+      width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 12px;
+      background: #141414; border: 1px solid #333; color: #fff; font-family: Vazirmatn;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .panel-close:hover { border-color: #e63946; }
+    .menu-credit {
+      z-index: 2; margin-top: 8px; margin-bottom: 4px;
+      font-size: 13px; color: #aaaaaa; text-align: center;
+    }
+    .menu-credit .heart { color: #e63946; }
+    #hud, #carMenu, #fuelHud {
+      position: fixed; z-index: 10; color: #fff;
+      background: rgba(0,0,0,0.78); padding: 10px 14px;
+      border-radius: 12px; backdrop-filter: blur(10px); display: none;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    #hud { top: 12px; left: 12px; font-size: 14px; line-height: 1.65; min-width: 190px; }
+    #carMenu { top: 70px; right: 12px; width: 240px; }
+    #fuelHud { top: 12px; right: 12px; font-size: 13px; min-width: 160px; }
+    #carMenu h2 { font-size: 15px; margin-bottom: 6px; }
+    #carMenu select {
+      width: 100%; padding: 8px; border-radius: 8px; border: none;
+      background: #222; color: #fff; font-family: Vazirmatn;
+    }
+    #rewardMsg {
+      position: fixed; top: 120px; left: 12px; z-index: 300;
+      background: rgba(16,185,129,0.92); color: #fff; padding: 8px 14px;
+      border-radius: 10px; font-size: 14px; opacity: 0;
+      transition: opacity 0.3s; pointer-events: none;
+    }
+    #rewardMsg.show { opacity: 1; }
+    #crashModal, #fuelModal {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.7); align-items: center; justify-content: center;
+    }
+    #crashModal.show, #fuelModal.show { display: flex; }
+    .crash-box {
+      width: min(400px, 92vw); background: linear-gradient(160deg, #1e293b, #0f172a);
+      color: #fff; border-radius: 18px; padding: 24px; text-align: center;
+      border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .crash-box h3 { font-size: 22px; margin-bottom: 12px; color: #f87171; }
+    .crash-box p { font-size: 14px; opacity: 0.92; margin-bottom: 8px; }
+    .repair-box {
+      display: none; margin-top: 14px; padding: 14px;
+      background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.45);
+      border-radius: 12px; text-align: right;
+    }
+    .repair-box.show { display: block; }
+    .repair-box h4 { color: #fbbf24; margin-bottom: 8px; font-size: 15px; text-align: center; }
+    #btnRepair, #btnFuelPay {
+      width: 100%; margin-top: 10px; padding: 11px; border: none; border-radius: 10px;
+      background: linear-gradient(145deg, #38bdf8, #0284c7); color: #fff;
+      font-family: Vazirmatn; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    #btnRepair:disabled, #btnFuelPay:disabled { opacity: 0.45; cursor: not-allowed; }
+    .crash-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .crash-actions button {
+      flex: 1; padding: 12px; border: none; border-radius: 10px;
+      font-family: Vazirmatn; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    #btnRestart { background: linear-gradient(145deg, #facc15, #eab308); color: #1e293b; }
+    #btnMenu, #btnFuelMenu { background: #334155; color: #fff; }
+    #btnRestart:disabled { opacity: 0.4; cursor: not-allowed; }
+    #touch {
+      display: none; position: fixed; left: 10px; right: 10px; bottom: 14px;
+      z-index: 12; justify-content: space-between; pointer-events: none;
+    }
+    #touch button {
+      width: 64px; height: 64px; border-radius: 14px; border: none;
+      background: rgba(0,0,0,0.55); color: #fff; font-size: 22px;
+      pointer-events: auto; font-family: Vazirmatn;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    #touch .brake { background: rgba(180,40,40,0.7); }
+    #touch .gas { background: rgba(30,140,50,0.75); }
+    #playerBadge {
+      position: fixed; top: 8px; left: 50%; transform: translateX(-50%);
+      z-index: 20; color: rgba(255,255,255,0.7); font-size: 12px;
+      pointer-events: none; display: none;
+    }
+    #btnBuyFuelMenu {
+      width: 100%; max-width: 210px; padding: 12px 16px; border: none;
+      border-radius: 14px; cursor: pointer; font-family: Vazirmatn;
+      font-size: 14px; font-weight: 700;
+      background: #e63946; color: #fff;
+      box-shadow: 0 8px 24px rgba(230, 57, 70, 0.3);
+    }
+    #btnBuyFuelMenu:hover:not(:disabled) { background: #ff4d5a; }
+    #btnBuyFuelMenu:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    #fuelStatusMenu {
+      font-size: 13px; text-align: center; color: #aaaaaa;
+      max-width: 220px; line-height: 1.55;
+    }
+    #speedo{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:10;color:#fff;text-align:center;direction:ltr;display:none;background:rgba(0,0,0,.6);padding:8px 16px;border-radius:14px;min-width:130px}
+    #speedo .bar{height:6px;border-radius:3px;background:#333;margin-top:6px;overflow:hidden}
+    #speedo .bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15,#e63946)}
+    #touch .nitro{background:rgba(37,99,235,.75)}
+    #ownedCars{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+    .chip{padding:6px 10px;border-radius:999px;border:1px solid #333;background:#141414;color:#fff;font-family:Vazirmatn;font-size:12px;cursor:pointer;margin:2px}
+    .chip.sel{border-color:#e63946;background:#2a1215}
+  </style>
+</head>
+<body>
+  <div id="playerBadge"></div>
+
+  <div id="startMenu">
+    <div class="menu-topbar">
+      <div class="money-chip"><span class="ico">$</span><span id="wallet">$0</span></div>
+    </div>
+
+    <div class="menu-grid">
+      <!-- چپ: تنظیمات -->
+      <div class="menu-left">
+        <h2>⚙ تنظیمات</h2>
+        <div class="setting-group">
+          <label>نام بازیکن</label>
+          <input type="text" id="playerNameInput" placeholder="نام خود را وارد کنید" maxlength="24" />
+          <p id="nameErr" style="display:none;color:#f87171;font-size:12px;margin-top:4px">نام باید حداقل ۳ حرف باشد</p>
+        </div>
+        <div class="setting-group">
+          <label>زمان</label>
+          <select id="timeSelect">
+            <option value="day">روز</option>
+            <option value="night">شب</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>آب‌وهوا</label>
+          <select id="weatherSelect">
+            <option value="sunny">آفتابی</option>
+            <option value="cloudy">ابری</option>
+            <option value="rainy">بارانی</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>سطح ترافیک</label>
+          <select id="trafficSelect">
+            <option value="low">کم</option>
+            <option value="medium" selected>متوسط</option>
+            <option value="high">زیاد</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label>رنگ ماشین</label>
+          <input type="color" id="playerColor" value="#e8e8e8" style="height:40px;cursor:pointer;width:100%" />
+        </div>
+        <div class="setting-group">
+          <label>ماشین شروع</label>
+          <select id="startCarSelect"></select>
+        </div>
+        <div class="setting-group"><label>کیفیت گرافیک</label>
+          <select id="qualitySelect"><option value="low">کم</option><option value="medium">متوسط</option><option value="high" selected>زیاد</option></select></div>
+        <div class="setting-group"><label>صدا</label>
+          <select id="soundSelect"><option value="on">روشن</option><option value="off">خاموش</option></select></div>
+        <p id="repairWarn" style="margin-top:8px;font-size:13px;color:#fbbf24;display:none"></p>
+      </div>
+
+      <!-- وسط: شروع + بنزین -->
+      <div class="start-col">
+        <button id="startBtn">شروع</button>
+        <p id="fuelStatusMenu"></p>
+        <button id="btnBuyFuelMenu" type="button">خرید بنزین ($3,000)</button>
+      </div>
+
+      <!-- راست: شخصی‌سازی -->
+      <div class="menu-right">
+        <h2>✦ گاراژ</h2>
+        <div id="previewBox"></div>
+        <p id="previewName" style="text-align:center;font-size:13px;margin-bottom:10px;opacity:0.85"></p>
+        <div id="ownedCars"></div>
+        <div id="customList"></div>
+      </div>
+    </div>
+
+    <!-- کاشی‌های مأموریت و جایزه -->
+    <div class="tile-row">
+      <div class="menu-tile" id="tileMissions" role="button" tabindex="0">
+        <div class="tile-ico">🎯</div>
+        مأموریت‌ها
+        <small>روزانه</small>
+      </div>
+      <div class="menu-tile" id="tileWeekly" role="button" tabindex="0">
+        <div class="tile-ico">🎁</div>
+        جوایز
+        <small>هفتگی · $500</small>
+      </div>
+    </div>
+
+    <p class="menu-credit">ساخته شده با <span class="heart">❤️</span> توسط رضااحمدی</p>
+  </div>
+
+  <!-- پنل مأموریت‌ها -->
+  <div id="missionsModal" class="panel-modal">
+    <div class="panel-box">
+      <h3>مأموریت‌های روزانه</h3>
+      <div id="missionsList"></div>
+      <button type="button" class="panel-close" data-close="missionsModal">بستن</button>
+    </div>
+  </div>
+
+  <!-- پنل جوایز هفتگی -->
+  <div id="weeklyModal" class="panel-modal">
+    <div class="panel-box">
+      <h3>جایزه هفتگی</h3>
+      <p style="text-align:center;font-size:13px;opacity:0.7;margin-bottom:12px">هر روز $500 سکه دریافت کنید</p>
+      <div id="weeklyList"></div>
+      <button type="button" class="panel-close" data-close="weeklyModal">بستن</button>
+    </div>
+  </div>
+
+  <div id="game"></div>
+  <div id="hud"></div>
+  <div id="rewardMsg"></div>
+  <div id="carMenu">
+    <h2>تعویض ماشین</h2>
+    <select id="carSelect"></select>
+  </div>
+  <div id="speedo"></div>
+  <div id="fuelHud"></div>
+  <div id="confirmModal" class="panel-modal" style="z-index:250"><div class="panel-box">
+    <h3>تأیید خرید</h3><p id="confirmText" style="text-align:center;line-height:1.8"></p>
+    <div class="crash-actions"><button type="button" id="btnConfirmYes" style="background:#22c55e;color:#fff">بله</button>
+    <button type="button" id="btnConfirmNo" style="background:#334155;color:#fff">خیر</button></div></div></div>
+  <div id="pauseModal" class="panel-modal"><div class="panel-box"><h3>توقف</h3>
+    <button type="button" class="panel-close" id="btnResume">ادامه</button>
+    <button type="button" class="panel-close" id="btnPauseMenu">صفحه اصلی</button></div></div>
+  <div id="touch">
+    <div style="display:flex;gap:8px">
+      <button type="button" data-k="a">◀</button>
+      <button type="button" data-k="d">▶</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="nitro" data-k="shift">⚡</button>
+      <button type="button" class="brake" data-k="s">▼</button>
+      <button type="button" class="gas" data-k="w">▲</button>
+    </div>
+  </div>
+
+  <div id="crashModal">
+    <div class="crash-box">
+      <h3>تصادف!</h3>
+      <p id="crashEarned">پول به‌دست‌آمده این دور: $0</p>
+      <p id="crashMoney">موجودی کل: $0</p>
+      <p id="crashCountTxt" style="opacity:0.8;font-size:13px"></p>
+      <div id="repairBox" class="repair-box">
+        <h4>ماشین نیاز به تعمیر دارد!</h4>
+        <p id="repairNameLine">تعداد تصادف‌ها به ۱۰ رسیده است.</p>
+        <p>هزینه تعمیر: <b>$12,000</b></p>
+        <p>تا وقتی تعمیر نشود، ماشین درست کار نمی‌کند.</p>
+        <button id="btnRepair" type="button">پرداخت و تعمیر</button>
+      </div>
+      <div class="crash-actions">
+        <button id="btnRestart" type="button">شروع مجدد</button>
+        <button id="btnMenu" type="button">صفحه اصلی</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fuelModal">
+    <div class="crash-box">
+      <h3 style="color:#fbbf24">بنزین تمام شد!</h3>
+      <p id="fuelNameLine">باید باک را پر کنید.</p>
+      <p>هزینه بنزین: <b>$3,000</b></p>
+      <p id="fuelMoneyLine">موجودی: $0</p>
+      <button id="btnFuelPay" type="button">پرداخت و ادامه</button>
+      <div class="crash-actions">
+        <button id="btnFuelMenu" type="button">صفحه اصلی</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const carsData = [
+      { name: "پراید صبا", price: 0, color: 0xe8e8e8, maxSpeed: 150, accel: 12, brake: 45, handling: 5.5, style: "compact" },
+      { name: "پراید 111", price: 25000, color: 0x0099ff, maxSpeed: 166, accel: 13.5, brake: 50, handling: 5.9, style: "compact" },
+      { name: "کوییک R", price: 55000, color: 0xff5a00, maxSpeed: 202, accel: 14.5, brake: 52, handling: 6.3, style: "compact" },
+      { name: "پژو 206", price: 35000, color: 0xd40000, maxSpeed: 172, accel: 15.5, brake: 55, handling: 6.8, style: "hatch" },
+      { name: "207 پانوراما", price: 43000, color: 0x1a1a1a, maxSpeed: 200, accel: 16, brake: 58, handling: 7.0, style: "hatch" },
+      { name: "سمند EF7", price: 62000, color: 0x0055cc, maxSpeed: 188, accel: 15, brake: 56, handling: 6.7, style: "sedan" },
+      { name: "سورن پلاس", price: 76000, color: 0x222222, maxSpeed: 200, accel: 17.5, brake: 62, handling: 7.4, style: "sedan" },
+      { name: "دنا پلاس", price: 93000, color: 0x0f0f0f, maxSpeed: 192, accel: 18.5, brake: 66, handling: 7.7, style: "sedan" },
+      { name: "پارس ELX", price: 100000, color: 0x8b4513, maxSpeed: 220, accel: 16.5, brake: 60, handling: 7.0, style: "sedan" },
+      { name: "پژو 405", price: 70000, color: 0xb0b0b0, maxSpeed: 175, accel: 15, brake: 54, handling: 6.5, style: "sedan" },
+      { name: "زانتیا", price: 90000, color: 0x003300, maxSpeed: 195, accel: 17, brake: 63, handling: 7.2, style: "sedan" },
+      { name: "BMW M4", price: 150000, color: 0x0022aa, maxSpeed: 265, accel: 27, brake: 85, handling: 9.0, style: "sport" },
+      { name: "Lamborghini", price: 170000, color: 0xff9900, maxSpeed: 305, accel: 31, brake: 95, handling: 9.4, style: "super" },
+      { name: "McLaren", price: 146000, color: 0xff1a1a, maxSpeed: 295, accel: 30, brake: 92, handling: 9.2, style: "sport" },
+      { name: "Bugatti", price: 200000, color: 0x000088, maxSpeed: 350, accel: 35, brake: 110, handling: 9.6, style: "super" },
+    ];
+
+    carsData.forEach((c) => { c.price = c.price * 2; });
+
+    const CUSTOM_PARTS = [
+      { id: "spoiler", name: "اسپویلر عقب", price: 8000 },
+      { id: "skirts", name: "رکاب جانبی", price: 5000 },
+      { id: "hoodScoop", name: "هواکش کاپوت", price: 6000 },
+      { id: "stripe", name: "خط مسابقه", price: 3500 },
+      { id: "nitro", name: "سیستم نیترو (Shift)", price: 20000 },
+    ];
+
+    const ROAD_W = 20;
+    const FORWARD_LANES = [6.4, 2.2];
+    const OPPOSITE_LANES = [-2.2, -6.4];
+    const SEG_LEN = 120;
+    const NUM_SEG = 32;
+    const REPAIR_COST = 12000;
+    const CRASHES_BEFORE_REPAIR = 10;
+    const FUEL_COST = 3000;
+    const FUEL_RANGE_KM = 60; // هر ۲۰۰۰۰ متر
+    const REWARD_EVERY_KM = 10;
+    const REWARD_AMOUNT = 900;
+    const LOAN_AMOUNT = 5000;  // مبلغ وام دریافتی
+    const LOAN_REPAY = 5500;   // مبلغ بازپرداخت (با سود)
+
+    function fuelCost() { return Math.max(0, Math.round(FUEL_COST * (1 - Math.min(1, Math.max(0, fuel))) / 10) * 10); }
+    let runNearMiss = 0;
+    let money = 0, ownedCars = [0], currentCarIndex = 0;
+    let crashCount = 0, needsRepair = false;
+    let playerName = "";
+    let ownedParts = {}; // { carIndex: { spoiler: true, ... } }
+    let bestDistance = 0;
+    let missions = [];
+    let missionDate = "";
+    let fuel = 0; // 0..1 — بدون خرید بنزین بازی شروع نمی‌شود
+    let loanDebt = 0; // اگر >0 باشد بازیکن بدهکار است (معمولاً 5500)
+    let weeklyClaims = {}; // { "2026-11-27": true, ... }
+    let speed = 0, distance = 0, lastTime = performance.now();
+    let lastRewardKm = 0, wheelAngle = 0;
+    let gameStarted = false, isNight = false, weather = "sunny", trafficLevel = "medium";
+    let playerColor = 0xe8e8e8;
+    let scene, camera, renderer, car, ground;
+    let headL, headR, headTargetL, headTargetR, fillLight;
+    let roadSegments = [], trees = [], buildings = [], aiCars = [], signs = [];
+    let crashCooldown = 0, rainParticles = null, sessionEarned = 0;
+    let runStartCrashCount = 0, runDistanceNoCrash = 0, lastCrashDistance = 0;
+    let smokeParticles = null, tireMarks = [];
+    let previewScene, previewCam, previewRenderer, previewCar;
+    let hornCtx = null;
+    let lastSaveAt = 0;
+    let sunLight = null;
+    let nitro = 1, nitroOn = false, combo = 0, comboT = 0, shakeT = 0, paused = false;
+    let engineOsc = null, engineGain = null, soundOn = true, quality = "high";
+
+    const startSel = document.getElementById("startCarSelect");
+    const carSel = document.getElementById("carSelect");
+    const wallet = document.getElementById("wallet");
+    const repairWarn = document.getElementById("repairWarn");
+    const nameInput = document.getElementById("playerNameInput");
+
+    carsData.forEach((c, i) => {
+      const label = `${c.name} — $${c.price.toLocaleString()}`;
+      startSel.add(new Option(label, String(i)));
+      carSel.add(new Option(label, String(i)));
+    });
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    }
+
+    function seededRand(seed) {
+      let t = seed >>> 0;
+      return () => { t = (t + 0x6D2B79F5) >>> 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
+    }
+    // «ربات» ماموریت روزانه: هر روز با seed تاریخ، ۵ ماموریت متفاوت با هدف و پاداش متناسب می‌سازد
+    function defaultMissions() {
+      const d = new Date();
+      const R = seededRand(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
+      const pick = (a) => a[Math.floor(R() * a.length)];
+      const makers = [
+        () => { const t = pick([30, 50, 80, 120]); return { type: "dist", target: t, title: `طی کردن ${t} کیلومتر در یک دور`, reward: t * 40 }; },
+        () => { const t = pick([20, 35, 50]); return { type: "nocash", target: t, title: `${t} کیلومتر بدون تصادف`, reward: t * 60 }; },
+        () => { const t = pick([100, 120, 140]); return { type: "speed", target: t, title: `رسیدن به سرعت ${t}`, reward: t * 15 }; },
+        () => { const t = pick([2000, 3500, 5000]); return { type: "earn", target: t, title: `کسب ${t} سکه در یک دور`, reward: Math.round(t * 0.5) }; },
+        () => { const t = pick([15, 25, 40]); return { type: "night", target: t, title: `${t} کیلومتر رانندگی در شب`, reward: t * 90 }; },
+        () => { const t = pick([8, 15, 25]); return { type: "nearmiss", target: t, title: `${t} سبقت خطرناک در یک دور`, reward: t * 120 }; },
+      ];
+      return makers.map((f) => [R(), f]).sort((a, b) => a[0] - b[0]).slice(0, 5)
+        .map(([, f], i) => ({ id: "d" + i, progress: 0, done: false, ...f() }));
+    }
+
+    function loadSave() {
+      try {
+        const s = JSON.parse(localStorage.getItem("carSimSave"));
+        if (s) {
+          money = s.money || 0;
+          ownedCars = Array.isArray(s.ownedCars) && s.ownedCars.length ? s.ownedCars : [0];
+          currentCarIndex = s.currentCarIndex || 0;
+          crashCount = s.crashCount || 0;
+          needsRepair = !!s.needsRepair;
+          playerName = s.playerName || "";
+          ownedParts = s.ownedParts || {};
+          bestDistance = s.bestDistance || 0;
+          fuel = typeof s.fuel === "number" ? s.fuel : 0;
+          loanDebt = s.loanDebt || 0;
+          weeklyClaims = s.weeklyClaims || {};
+          missionDate = s.missionDate || "";
+          missions = s.missions || defaultMissions();
+          if (missionDate !== todayStr() || !missions.length || missions.some((m) => m.reward === undefined)) {
+            missionDate = todayStr();
+            missions = defaultMissions();
+          }
+        } else {
+          missionDate = todayStr();
+          missions = defaultMissions();
+          fuel = 0;
+        }
+      } catch (e) {
+        missionDate = todayStr();
+        missions = defaultMissions();
+        fuel = 0;
+      }
+      nameInput.value = playerName;
+      startSel.value = String(currentCarIndex);
+      updateWalletUI();
+      renderMissions();
+      renderCustomList();
+    }
+
+    function save() {
+      try { localStorage.setItem("carSimSave", JSON.stringify({
+        money, ownedCars, currentCarIndex, crashCount, needsRepair,
+        playerName, ownedParts, bestDistance, missionDate, missions, fuel, loanDebt, weeklyClaims, v: 2
+      })); } catch (e) {}
+    }
+
+    function tryRepayLoan() {
+      if (loanDebt <= 0) return false;
+      if (money < loanDebt) return false;
+      money -= loanDebt;
+      const paid = loanDebt;
+      loanDebt = 0;
+      save();
+      showReward(`وام تسویه شد (−$${paid.toLocaleString()})`);
+      updateWalletUI();
+      return true;
+    }
+
+    function takeLoanAndBuyFuel() {
+      if (loanDebt > 0) {
+        showReward("هنوز وام قبلی را تسویه نکرده‌اید");
+        return false;
+      }
+      money += LOAN_AMOUNT;
+      loanDebt = LOAN_REPAY;
+      if (money < fuelCost()) {
+        // نباید رخ دهد
+        showReward("خطا در وام");
+        return false;
+      }
+      money -= fuelCost();
+      fuel = 1;
+      save();
+      updateWalletUI();
+      showReward(`وام $${LOAN_AMOUNT.toLocaleString()} دریافت شد · بنزین خریداری شد · بدهی: $${LOAN_REPAY.toLocaleString()}`);
+      return true;
+    }
+
+    function updateWalletUI() {
+      const n = playerName || "بازیکن";
+      let moneyLabel = `$${money.toLocaleString()}`;
+      if (loanDebt > 0) moneyLabel += ` · بدهی $${loanDebt.toLocaleString()}`;
+      wallet.textContent = moneyLabel;
+      if (needsRepair) {
+        repairWarn.style.display = "block";
+        repairWarn.textContent = `⚠ ${n}، ماشین خراب است! هزینه تعمیر: $${REPAIR_COST.toLocaleString()}`;
+      } else repairWarn.style.display = "none";
+      document.getElementById("playerBadge").textContent = playerName ? `بازیکن: ${playerName}` : "";
+
+      const fuelEl = document.getElementById("fuelStatusMenu");
+      const buyBtn = document.getElementById("btnBuyFuelMenu");
+      if (fuelEl) {
+        let extra = "";
+        if (loanDebt > 0) {
+          extra = `<br><span style="color:#fbbf24">بدهی وام: $${loanDebt.toLocaleString()}</span>`;
+        }
+        if (fuel > 0.02) {
+          fuelEl.innerHTML = `بنزین آماده: <b style="color:#4ade80">${Math.round(fuel * 100)}%</b><br><small>برد حدود ${Math.round(fuel * FUEL_RANGE_KM)} کم</small>${extra}`;
+        } else {
+          fuelEl.innerHTML = `<span style="color:#f87171">بنزین ندارید!</span><br><small>قبل از بازی باید بنزین بخرید ($${fuelCost().toLocaleString()})</small>${extra}`;
+        }
+      }
+      if (buyBtn) {
+        if (fuel >= 0.98) {
+          buyBtn.disabled = true; buyBtn.textContent = "باک پر است"; buyBtn.dataset.mode = "full";
+        } else if (money >= fuelCost()) {
+          buyBtn.disabled = false;
+          buyBtn.textContent = `خرید بنزین ($${fuelCost().toLocaleString()})`;
+          buyBtn.dataset.mode = "buy";
+        } else if (loanDebt > 0) {
+          // وام قبلی تسویه نشده
+          buyBtn.disabled = true;
+          buyBtn.textContent = `بدهی وام: $${loanDebt.toLocaleString()}`;
+          buyBtn.dataset.mode = "blocked";
+        } else {
+          // پول کم → پیشنهاد وام
+          buyBtn.disabled = false;
+          buyBtn.textContent = `وام $${LOAN_AMOUNT.toLocaleString()} + خرید بنزین`;
+          buyBtn.dataset.mode = "loan";
+        }
+      }
+      [startSel, carSel].forEach((sel) => [...sel.options].forEach((o, i) => {
+        const c = carsData[i];
+        o.textContent = `${c.name} — $${c.price.toLocaleString()}` + (ownedCars.includes(i) ? " ✓" : c.price > money ? " 🔒" : "");
+      }));
+      updateStartEnabled();
+    }
+
+    function updateStartEnabled() {
+      const v = (nameInput.value || "").trim();
+      document.getElementById("nameErr").style.display = v.length > 0 && v.length < 3 ? "block" : "none";
+      const hasFuel = fuel > 0.02;
+      const owned = ownedCars.includes(+startSel.value);
+      document.getElementById("startBtn").disabled = !(hasFuel && owned);
+    }
+    nameInput.addEventListener("input", updateStartEnabled);
+
+    document.getElementById("btnBuyFuelMenu").onclick = () => {
+      const mode = document.getElementById("btnBuyFuelMenu").dataset.mode || "buy";
+      if (mode === "full") return;
+      if (mode === "loan") {
+        askConfirm(`وام $${LOAN_AMOUNT.toLocaleString()} گرفته شود و بنزین به قیمت $${fuelCost().toLocaleString()} خریداری شود؟`, takeLoanAndBuyFuel);
+        return;
+      }
+      if (mode === "blocked") {
+        showReward("ابتدا بدهی وام را با بازی کردن تسویه کنید");
+        return;
+      }
+      if (money < fuelCost()) {
+        showReward(`${playerName || "بازیکن"}، پول کافی برای بنزین نیست`);
+        return;
+      }
+      const pct = Math.round((1 - fuel) * 100);
+      askConfirm(`خرید ${pct}% بنزین به قیمت $${fuelCost().toLocaleString()}؟`, () => {
+        if (money < fuelCost()) return;
+        money -= fuelCost();
+        fuel = 1;
+        save(); updateWalletUI();
+        showReward(`${playerName || "بازیکن"}، باک پر شد`);
+        tryRepayLoan();
+      });
+    };
+
+    function showReward(t) {
+      const el = document.getElementById("rewardMsg");
+      el.textContent = t;
+      el.classList.add("show");
+      clearTimeout(window.rt);
+      window.rt = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function paintHud() {
+      const sp = document.getElementById("speedo"); sp.style.display = "block";
+      const mx = carsData[currentCarIndex].maxSpeed * 1.25;
+      sp.innerHTML = `<b style="font-size:32px">${Math.round(speed)}</b> km/h<div class="bar"><i style="width:${Math.min(100, speed / mx * 100)}%"></i></div>`;
+      const status = needsRepair ? `<br><span style="color:#fbbf24">نیاز به تعمیر</span>` : "";
+      document.getElementById("hud").innerHTML =
+        `${playerName || "بازیکن"}<br>پول: $${money.toLocaleString()}<br>این دور: $${sessionEarned.toLocaleString()}<br>مسافت: ${distance.toFixed(2)} km<br>سرعت: ${Math.round(speed)} km/h<br>تصادف: ${crashCount}/${CRASHES_BEFORE_REPAIR}${status}`;
+      const fuelPct = Math.round(fuel * 100);
+      const fuelColor = fuelPct < 20 ? "#f87171" : fuelPct < 40 ? "#fbbf24" : "#4ade80";
+      document.getElementById("fuelHud").innerHTML =
+        `بنزین: <span style="color:${fuelColor}">${fuelPct}%</span><br>رکورد: ${bestDistance.toFixed(2)} km${hasNitro() ? `<br>نیترو: <span style="color:#38bdf8">${Math.round(nitro * 100)}%</span>` : ""}${combo > 1 ? `<br>کمبو: ×${combo}` : ""}`;
+    }
+
+    function renderMissions() {
+      const box = document.getElementById("missionsList");
+      if (!box) return;
+      box.innerHTML = missions.map((m) => {
+        let prog;
+        if (["nocash", "dist", "night"].includes(m.type)) prog = ` — ${Math.min(m.progress, m.target).toFixed(1)}/${m.target} km`;
+        else if (m.type === "speed") prog = m.done ? " — انجام شد" : ` — بهترین: ${Math.round(m.progress)}/${m.target}`;
+        else if (m.type === "earn") prog = ` — $${Math.floor(Math.min(m.progress, m.target))}/$${m.target}`;
+        else prog = ` — ${Math.min(m.progress, m.target)}/${m.target}`;
+        return `<div class="mission-item ${m.done ? "done" : ""}">${m.done ? "✓ " : "○ "}${m.title}${prog}<br><span class="rew">پاداش: $${(m.reward || 2000).toLocaleString()}</span></div>`;
+      }).join("");
+    }
+
+    const WEEK_DAYS = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+    const WEEKLY_REWARD = 500;
+
+    function weekKeyFromOffset(dayOffset) {
+      // dayOffset 0 = امروز، ساخت کلید تاریخ برای ۷ روز جاری هفته نمایشی
+      const d = new Date();
+      d.setDate(d.getDate() - ((d.getDay() + 1) % 7) + dayOffset); // شروع از شنبه تقریبی
+      return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    }
+
+    function renderWeekly() {
+      const box = document.getElementById("weeklyList");
+      if (!box) return;
+      const today = todayStr();
+      box.innerHTML = WEEK_DAYS.map((name, i) => {
+        const key = weekKeyFromOffset(i);
+        const claimed = !!weeklyClaims[key];
+        const isToday = key === today;
+        let btn;
+        if (claimed) btn = `<button type="button" disabled>دریافت شد</button>`;
+        else if (isToday) btn = `<button type="button" data-claim="${key}">دریافت $500</button>`;
+        else btn = `<button type="button" disabled>${isToday ? "" : "قفل"}</button>`;
+        return `<div class="week-day"><span>${name}${isToday ? " (امروز)" : ""}</span>${btn}</div>`;
+      }).join("");
+      box.querySelectorAll("button[data-claim]").forEach(btn => {
+        btn.onclick = () => {
+          const key = btn.dataset.claim;
+          if (weeklyClaims[key]) return;
+          weeklyClaims[key] = true;
+          money += WEEKLY_REWARD;
+          save();
+          updateWalletUI();
+          renderWeekly();
+          showReward(`جایزه روزانه +$${WEEKLY_REWARD}`);
+        };
+      });
+    }
+
+    document.getElementById("tileMissions").onclick = () => {
+      renderMissions();
+      document.getElementById("missionsModal").classList.add("show");
+    };
+    document.getElementById("tileWeekly").onclick = () => {
+      renderWeekly();
+      document.getElementById("weeklyModal").classList.add("show");
+    };
+    document.querySelectorAll(".panel-close").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-close");
+        if (id) document.getElementById(id).classList.remove("show");
+      };
+    });
+    document.querySelectorAll(".panel-modal").forEach(modal => {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("show");
+      });
+    });
+
+    function getParts(idx) {
+      if (!ownedParts[idx]) ownedParts[idx] = {};
+      return ownedParts[idx];
+    }
+
+    function renderCustomList() {
+      const idx = +startSel.value || currentCarIndex;
+      const c = carsData[idx];
+      const carOwned = ownedCars.includes(idx);
+      document.getElementById("previewName").innerHTML = c ? `${c.name} ${carOwned ? "<span style='color:#4ade80'>✓ مالک هستید</span>" : ""}` : "";
+      document.getElementById("ownedCars").innerHTML = ownedCars.map((i) =>
+        `<button type="button" class="chip ${i === idx ? "sel" : ""}" data-car="${i}">✓ ${carsData[i].name}</button>`).join("");
+      document.querySelectorAll("#ownedCars button").forEach((b) => {
+        b.onclick = () => { startSel.value = b.dataset.car; startSel.onchange(); };
+      });
+      const parts = getParts(idx);
+      let html = "";
+      if (!carOwned && c) {
+        const cant = money < c.price;
+        html += `<div class="custom-row"><span>${c.name}<br><small>$${c.price.toLocaleString()}</small></span>
+          <button data-buycar="${idx}" ${cant ? "disabled" : ""}>${cant ? "پول کم" : "خرید ماشین"}</button></div>`;
+      }
+      html += CUSTOM_PARTS.map((pt) => {
+        const owned = !!parts[pt.id];
+        const canBuy = carOwned && !owned && money >= pt.price;
+        let label = "خرید";
+        if (owned) label = "خریداری‌شده";
+        else if (!carOwned) label = "قفل";
+        else if (money < pt.price) label = "پول کم";
+        return `<div class="custom-row"><span>${pt.name}<br><small>$${pt.price.toLocaleString()}</small></span>
+          <button data-part="${pt.id}" class="${owned ? "on" : ""}" ${canBuy ? "" : "disabled"}>${label}</button></div>`;
+      }).join("");
+      document.getElementById("customList").innerHTML = html;
+      document.querySelectorAll("#customList button[data-part]").forEach((b) => { b.onclick = () => buyPart(b.dataset.part); });
+      document.querySelectorAll("#customList button[data-buycar]").forEach((b) => { b.onclick = () => buyCar(+b.dataset.buycar); });
+      updatePreview();
+    }
+
+    function buyCar(idx) {
+      const c = carsData[idx];
+      if (ownedCars.includes(idx)) return;
+      if (money < c.price) { showReward("پول کافی نیست"); return; }
+      askConfirm(`ماشین ${c.name} به قیمت $${c.price.toLocaleString()} خریداری شود؟`, () => {
+        if (money < c.price || ownedCars.includes(idx)) return;
+        money -= c.price; ownedCars.push(idx);
+        save(); updateWalletUI(); renderCustomList();
+        showReward(`${c.name} خریداری شد`);
+      });
+    }
+
+    function buyPart(partId) {
+      const idx = +startSel.value || currentCarIndex;
+      if (!ownedCars.includes(idx)) { showReward("اول ماشین را بخرید"); return; }
+      const def = CUSTOM_PARTS.find((x) => x.id === partId);
+      if (!def) return;
+      const parts = getParts(idx);
+      if (parts[partId]) return;
+      if (money < def.price) { showReward("پول کافی نیست"); return; }
+      askConfirm(`${def.name} به قیمت $${def.price.toLocaleString()} خریداری شود؟`, () => {
+        if (money < def.price || parts[partId]) return;
+        money -= def.price; parts[partId] = true;
+        save(); updateWalletUI(); renderCustomList();
+        showReward(`${def.name} خریداری شد`);
+      });
+    }
+
+    startSel.onchange = () => {
+      currentCarIndex = +startSel.value;
+      const c = carsData[currentCarIndex];
+      if (c) document.getElementById("playerColor").value = "#" + c.color.toString(16).padStart(6, "0");
+      renderCustomList();
+    };
+
+    document.getElementById("playerColor").addEventListener("input", () => updatePreview());
+
+    // ——— Preview 3D ———
+    function initPreview() {
+      const box = document.getElementById("previewBox");
+      previewScene = new THREE.Scene();
+      previewScene.background = new THREE.Color(0x0b1220);
+      previewCam = new THREE.PerspectiveCamera(40, box.clientWidth / Math.max(box.clientHeight, 1), 0.1, 50);
+      previewCam.position.set(4.2, 2.2, 5.5);
+      previewRenderer = new THREE.WebGLRenderer({ antialias: true });
+      previewRenderer.setSize(box.clientWidth, box.clientHeight);
+      previewRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      box.innerHTML = "";
+      box.appendChild(previewRenderer.domElement);
+      previewScene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      const d = new THREE.DirectionalLight(0xffffff, 1.1);
+      d.position.set(3, 6, 4);
+      previewScene.add(d);
+      previewCar = new THREE.Group();
+      previewScene.add(previewCar);
+      updatePreview();
+      function loop() {
+        requestAnimationFrame(loop);
+        if (previewCar) previewCar.rotation.y += 0.008;
+        if (previewRenderer && previewScene && previewCam && document.getElementById("startMenu").style.display !== "none") previewRenderer.render(previewScene, previewCam);
+      }
+      loop();
+    }
+
+    function updatePreview() {
+      if (!previewCar) return;
+      const idx = +startSel.value || 0;
+      const c = carsData[idx];
+      const col = parseInt(document.getElementById("playerColor").value.replace("#", "0x"), 16) || c.color;
+      const nightSave = isNight;
+      isNight = false;
+      buildCar(previewCar, col, false, c.style, getParts(idx));
+      isNight = nightSave;
+      previewCam.lookAt(0, 0.6, 0);
+    }
+
+    // ——— Input ———
+    const keys = {};
+    const isTyping = (e) => /^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || "");
+    window.addEventListener("keydown", (e) => {
+      if (isTyping(e)) return;
+      if (e.key === "Escape") { togglePause(); return; }
+      keys[e.key.toLowerCase()] = true;
+      if (gameStarted && ["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) e.preventDefault();
+      if (e.code === "Space" && gameStarted && !e.repeat) playHorn();
+    });
+    window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+    document.querySelectorAll("#touch button").forEach((btn) => {
+      const set = (v) => { keys[btn.dataset.k] = v; };
+      btn.addEventListener("pointerdown", (e) => { e.preventDefault(); set(true); });
+      btn.addEventListener("pointerup", (e) => { e.preventDefault(); set(false); });
+      btn.addEventListener("pointerleave", () => set(false));
+      btn.addEventListener("pointercancel", () => set(false));
+    });
+
+    function playHorn() {
+      if (!soundOn) return;
+      try {
+        if (!hornCtx) hornCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const t = hornCtx.currentTime;
+        const o = hornCtx.createOscillator();
+        const g = hornCtx.createGain();
+        o.type = "square";
+        o.frequency.setValueAtTime(420, t);
+        o.frequency.exponentialRampToValueAtTime(380, t + 0.12);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.15, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(g); g.connect(hornCtx.destination);
+        o.start(t); o.stop(t + 0.2);
+      } catch (e) {}
+    }
+
+    let confirmCb = null;
+    function askConfirm(text, cb) {
+      document.getElementById("confirmText").textContent = text;
+      confirmCb = cb;
+      document.getElementById("confirmModal").classList.add("show");
+    }
+    document.getElementById("btnConfirmYes").onclick = () => {
+      document.getElementById("confirmModal").classList.remove("show");
+      const f = confirmCb; confirmCb = null; if (f) f();
+    };
+    document.getElementById("btnConfirmNo").onclick = () => {
+      document.getElementById("confirmModal").classList.remove("show"); confirmCb = null;
+    };
+    function hasNitro() { const pp = ownedParts[currentCarIndex]; return !!(pp && pp.nitro); }
+    function startEngine() {
+      try {
+        if (!hornCtx) hornCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (hornCtx.state === "suspended") hornCtx.resume();
+        if (engineOsc) return;
+        engineOsc = hornCtx.createOscillator(); engineOsc.type = "sawtooth";
+        const f = hornCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 500;
+        engineGain = hornCtx.createGain(); engineGain.gain.value = 0;
+        engineOsc.connect(f); f.connect(engineGain); engineGain.connect(hornCtx.destination);
+        engineOsc.start();
+      } catch (e) { engineOsc = null; }
+    }
+    function stopEngine() {
+      try { if (engineOsc) { engineOsc.stop(); engineOsc.disconnect(); } } catch (e) {}
+      engineOsc = null; engineGain = null;
+    }
+    function updateEngine() {
+      if (!engineOsc || !hornCtx) return;
+      const t = hornCtx.currentTime;
+      engineOsc.frequency.setTargetAtTime(45 + speed * 0.55 + (nitroOn ? 25 : 0), t, 0.05);
+      engineGain.gain.setTargetAtTime(soundOn ? 0.03 + Math.min(speed / 300, 1) * 0.05 : 0, t, 0.08);
+    }
+    function playCrash() {
+      if (!soundOn || !hornCtx) return;
+      try {
+        const t = hornCtx.currentTime, o = hornCtx.createOscillator(), g = hornCtx.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.4);
+        g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        o.connect(g); g.connect(hornCtx.destination); o.start(t); o.stop(t + 0.5);
+      } catch (e) {}
+    }
+    function togglePause() {
+      if (!gameStarted && !paused) return;
+      paused = !paused;
+      document.getElementById("pauseModal").classList.toggle("show", paused);
+      if (paused) { stopEngine(); for (const k in keys) keys[k] = false; } else lastTime = performance.now();
+    }
+    document.getElementById("btnResume").onclick = togglePause;
+    document.getElementById("btnPauseMenu").onclick = () => { paused = false; resetToMenu(); };
+    document.addEventListener("visibilitychange", () => { if (document.hidden && gameStarted && !paused) togglePause(); });
+    function onNearMiss() {
+      combo += 1; comboT = 4; runNearMiss += 1;
+      const bonus = 40 * Math.min(combo, 10);
+      money += bonus; sessionEarned += bonus;
+      nitro = Math.min(1, nitro + 0.12);
+      showReward(`سبقت خطرناک ×${combo}  +$${bonus}`);
+      tryRepayLoan();
+    }
+
+    document.getElementById("startBtn").onclick = () => {
+      playerName = (nameInput.value || "").trim();
+      if (playerName.length < 3) { showReward("نام باید حداقل ۳ حرف باشد"); document.getElementById("nameErr").style.display = "block"; return; }
+      if (fuel <= 0.02) {
+        showReward(`${playerName}، اول بنزین بخرید`);
+        return;
+      }
+      isNight = document.getElementById("timeSelect").value === "night";
+      weather = document.getElementById("weatherSelect").value;
+      trafficLevel = document.getElementById("trafficSelect").value;
+      quality = document.getElementById("qualitySelect").value;
+      soundOn = document.getElementById("soundSelect").value === "on";
+      playerColor = parseInt(document.getElementById("playerColor").value.replace("#", "0x"), 16);
+      currentCarIndex = +startSel.value;
+
+      if (!ownedCars.includes(currentCarIndex)) { showReward("اول این ماشین را از گاراژ بخرید"); return; }
+      save();
+
+      document.getElementById("startMenu").style.display = "none";
+      document.getElementById("hud").style.display = "block";
+      document.getElementById("carMenu").style.display = "block";
+      document.getElementById("fuelHud").style.display = "block";
+      document.getElementById("touch").style.display = "flex";
+      document.getElementById("playerBadge").style.display = "block";
+      document.getElementById("crashModal").classList.remove("show");
+      document.getElementById("fuelModal").classList.remove("show");
+      carSel.value = String(currentCarIndex);
+      sessionEarned = 0; lastRewardKm = 0;
+      // سوخت رایگان داده نمی‌شود — همان مقدار خریداری‌شده
+      runStartCrashCount = crashCount; lastCrashDistance = 0; runDistanceNoCrash = 0;
+      disposeScene();
+      initGame();
+      gameStarted = true;
+      updateWalletUI();
+      showReward("Shift: نیترو · Esc: توقف · Space: بوق");
+    };
+
+    carSel.onchange = () => {
+      const idx = +carSel.value;
+      if (!ownedCars.includes(idx)) {
+        carSel.value = String(currentCarIndex);
+        showReward("این ماشین را از گاراژ بخرید"); return;
+      }
+      currentCarIndex = idx;
+      if (car) buildCar(car, carsData[idx].color || playerColor, false, carsData[idx].style, getParts(idx));
+      carSel.blur();
+      save();
+    };
+
+    document.getElementById("btnMenu").onclick = () => {
+      document.getElementById("crashModal").classList.remove("show");
+      resetToMenu();
+    };
+    document.getElementById("btnFuelMenu").onclick = () => {
+      document.getElementById("fuelModal").classList.remove("show");
+      resetToMenu();
+    };
+
+    document.getElementById("btnRestart").onclick = () => {
+      if (needsRepair) { showReward("اول ماشین را تعمیر کن"); return; }
+      if (fuel <= 0.02) {
+        showReward(`${playerName || "بازیکن"}، بنزین ندارید — به منو برگردید و بنزین بخرید`);
+        return;
+      }
+      document.getElementById("crashModal").classList.remove("show");
+      sessionEarned = 0; lastRewardKm = 0; speed = 0; distance = 0;
+      crashCooldown = 0; lastCrashDistance = 0; runDistanceNoCrash = 0;
+      disposeScene(); initGame(); gameStarted = true; lastTime = performance.now();
+    };
+
+    const doRepair = () => {
+      if (!needsRepair) return;
+      if (money < REPAIR_COST) {
+        showReward(`${playerName}، پول کافی برای تعمیر نیست`); return;
+      }
+      money -= REPAIR_COST;
+      needsRepair = false; crashCount = 0;
+      save(); updateWalletUI();
+      document.getElementById("repairBox").classList.remove("show");
+      document.getElementById("btnRestart").disabled = false;
+      document.getElementById("crashCountTxt").textContent = `تصادف‌ها: 0 / ${CRASHES_BEFORE_REPAIR}`;
+      document.getElementById("crashMoney").textContent = `موجودی کل: $${money.toLocaleString()}`;
+      showReward(`${playerName}، ماشین تعمیر شد!`);
+    };
+    document.getElementById("btnRepair").onclick = () => {
+      if (!needsRepair) return;
+      askConfirm(`پرداخت $${REPAIR_COST.toLocaleString()} برای تعمیر ماشین؟`, doRepair);
+    };
+
+    const doFuelPay = () => {
+      if (money >= fuelCost()) {
+        money -= fuelCost();
+        fuel = 1;
+        save();
+        updateWalletUI();
+        document.getElementById("fuelModal").classList.remove("show");
+        gameStarted = true;
+        lastTime = performance.now();
+        showReward(`${playerName}، باک پر شد`);
+        tryRepayLoan();
+        return;
+      }
+      // پول کافی نیست → وام
+      if (loanDebt > 0) {
+        showReward(`${playerName}، هنوز وام قبلی تسویه نشده`);
+        return;
+      }
+      if (!takeLoanAndBuyFuel()) return;
+      document.getElementById("fuelModal").classList.remove("show");
+      gameStarted = true;
+      lastTime = performance.now();
+    };
+    document.getElementById("btnFuelPay").onclick = () => askConfirm("پرداخت هزینه‌ی بنزین و ادامه؟", doFuelPay);
+
+    function openCrashModal() {
+      combo = 0; shakeT = 0.6; stopEngine(); playCrash();
+      crashCount += 1;
+      lastCrashDistance = distance;
+      runDistanceNoCrash = 0;
+      if (crashCount >= CRASHES_BEFORE_REPAIR) needsRepair = true;
+      if (distance > bestDistance) { bestDistance = distance; }
+      save(); updateWalletUI();
+
+      document.getElementById("crashEarned").textContent = `پول به‌دست‌آمده این دور: $${sessionEarned.toLocaleString()}`;
+      document.getElementById("crashMoney").textContent = `موجودی کل: $${money.toLocaleString()}`;
+      document.getElementById("crashCountTxt").textContent = `تصادف‌ها: ${crashCount} / ${CRASHES_BEFORE_REPAIR}`;
+      document.getElementById("repairNameLine").textContent =
+        `${playerName}، تعداد تصادف‌ها به ${CRASHES_BEFORE_REPAIR} رسیده است.`;
+
+      const repairBox = document.getElementById("repairBox");
+      const btnRestart = document.getElementById("btnRestart");
+      if (needsRepair) {
+        repairBox.classList.add("show");
+        btnRestart.disabled = true;
+        const btn = document.getElementById("btnRepair");
+        btn.disabled = money < REPAIR_COST;
+        btn.textContent = money < REPAIR_COST
+          ? `${playerName}، پول کم ($${REPAIR_COST.toLocaleString()})`
+          : `${playerName}، پرداخت $${REPAIR_COST.toLocaleString()} و تعمیر`;
+      } else {
+        repairBox.classList.remove("show");
+        btnRestart.disabled = false;
+      }
+      document.getElementById("crashModal").classList.add("show");
+      gameStarted = false; speed = 0;
+    }
+
+    function openFuelModal() {
+      stopEngine();
+      document.getElementById("fuelNameLine").textContent = `${playerName}، بنزین تمام شد.`;
+      let moneyLine = `موجودی: $${money.toLocaleString()}`;
+      if (loanDebt > 0) moneyLine += ` | بدهی وام: $${loanDebt.toLocaleString()}`;
+      document.getElementById("fuelMoneyLine").textContent = moneyLine;
+      const btn = document.getElementById("btnFuelPay");
+      if (money >= fuelCost()) {
+        btn.disabled = false;
+        btn.textContent = `${playerName}، پرداخت $${fuelCost().toLocaleString()}`;
+      } else if (loanDebt > 0) {
+        btn.disabled = true;
+        btn.textContent = `بدهی وام تسویه نشده ($${loanDebt.toLocaleString()})`;
+      } else {
+        btn.disabled = false;
+        btn.textContent = `وام $${LOAN_AMOUNT.toLocaleString()} + خرید بنزین`;
+      }
+      document.getElementById("fuelModal").classList.add("show");
+      gameStarted = false; speed = 0;
+    }
+
+    function disposeScene() {
+      if (renderer) {
+        renderer.dispose();
+        const canvas = renderer.domElement;
+        if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      }
+      scene = null; camera = null; renderer = null; car = null; ground = null; sunLight = null;
+      headL = headR = headTargetL = headTargetR = fillLight = null;
+      roadSegments = []; trees = []; buildings = []; aiCars = []; signs = [];
+      rainParticles = null; smokeParticles = null; tireMarks = [];
+    }
+
+    function resetToMenu(msg) {
+      if (distance > bestDistance) { bestDistance = distance; }
+      gameStarted = false; paused = false; stopEngine(); nitro = 1; combo = 0;
+      document.getElementById("pauseModal").classList.remove("show");
+      document.getElementById("speedo").style.display = "none";
+      speed = 0; distance = 0; lastRewardKm = 0; crashCooldown = 0; sessionEarned = 0;
+      // سوخت باقی‌مانده حفظ می‌شود؛ اگر صفر باشد تا خرید، شروع قفل است
+      disposeScene();
+      document.getElementById("hud").style.display = "none";
+      document.getElementById("carMenu").style.display = "none";
+      document.getElementById("fuelHud").style.display = "none";
+      document.getElementById("touch").style.display = "none";
+      document.getElementById("playerBadge").style.display = "none";
+      document.getElementById("crashModal").classList.remove("show");
+      document.getElementById("fuelModal").classList.remove("show");
+      document.getElementById("startMenu").style.display = "flex";
+      updateWalletUI();
+      renderMissions();
+      renderCustomList();
+      save();
+      if (msg) showReward(msg);
+    }
+
+    // ——— Car models by style ———
+    function buildCar(group, colorHex, isBus = false, style = "sedan", parts = {}) {
+      while (group.children.length) group.remove(group.children[0]);
+      group.userData.wheels = [];
+      group.userData.isBus = isBus;
+
+      const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.72, roughness: 0.28 });
+      const glass = new THREE.MeshStandardMaterial({ color: 0x88ccff, transparent: true, opacity: 0.28, metalness: 0.95, roughness: 0.05 });
+      const black = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.6 });
+      const chrome = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9, roughness: 0.25 });
+
+      if (isBus) {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.2, 7.6), bodyMat);
+        body.position.y = 1.05; body.castShadow = true; group.add(body);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.22, 7.2), bodyMat);
+        roof.position.y = 1.72; group.add(roof);
+        const fw = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.72, 0.08), glass);
+        fw.position.set(0, 1.3, -3.75); group.add(fw);
+      } else {
+        let bodyL = 4.45, bodyW = 1.95, bodyH = 0.48, roofH = 0.4, roofL = 2.0, roofZ = 0.12, hoodL = 1.1, hoodZ = -1.35;
+        if (style === "compact") { bodyL = 4.0; bodyW = 1.82; bodyH = 0.5; roofH = 0.5; roofL = 2.1; roofZ = 0.05; hoodL = 0.9; hoodZ = -1.2; }
+        if (style === "hatch") { bodyL = 4.15; bodyW = 1.9; roofL = 2.3; roofZ = 0.2; hoodL = 0.95; hoodZ = -1.25; }
+        if (style === "sedan") { bodyL = 4.7; bodyW = 1.98; roofL = 2.15; hoodL = 1.25; hoodZ = -1.5; }
+        if (style === "sport") { bodyL = 4.5; bodyW = 2.12; bodyH = 0.38; roofH = 0.28; roofL = 1.85; roofZ = 0.05; hoodL = 1.2; hoodZ = -1.4; }
+        if (style === "super") { bodyL = 4.55; bodyW = 2.28; bodyH = 0.32; roofH = 0.22; roofL = 1.7; roofZ = 0.0; hoodL = 1.3; hoodZ = -1.45; }
+
+        const body = new THREE.Mesh(new THREE.BoxGeometry(bodyW, bodyH, bodyL), bodyMat);
+        body.position.y = 0.52; body.castShadow = true; group.add(body);
+        const hood = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.95, 0.12, hoodL), bodyMat);
+        hood.position.set(0, 0.52 + bodyH * 0.55, hoodZ); group.add(hood);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.8, roofH, roofL), bodyMat);
+        roof.position.set(0, 0.52 + bodyH * 0.5 + roofH * 0.55, roofZ); group.add(roof);
+
+        const ws = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.76, roofH * 0.95, 0.06), glass);
+        ws.position.set(0, 0.52 + bodyH * 0.5 + roofH * 0.45, hoodZ + hoodL * 0.35);
+        ws.rotation.x = style === "super" ? 0.5 : 0.35; group.add(ws);
+        const rs = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.76, roofH * 0.85, 0.06), glass);
+        rs.position.set(0, 0.52 + bodyH * 0.5 + roofH * 0.4, roofZ + roofL * 0.45);
+        rs.rotation.x = style === "hatch" ? -0.45 : -0.2; group.add(rs);
+
+        const bumperF = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.98, 0.22, 0.28), black);
+        bumperF.position.set(0, 0.28, -bodyL * 0.5); group.add(bumperF);
+        const bumperB = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.98, 0.22, 0.28), black);
+        bumperB.position.set(0, 0.28, bodyL * 0.5); group.add(bumperB);
+
+        // آینه بغل
+        [-1, 1].forEach((s) => {
+          const mir = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.18), black);
+          mir.position.set(s * (bodyW * 0.55), 0.95, -0.3); group.add(mir);
+          const glassM = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.04), chrome);
+          glassM.position.set(s * (bodyW * 0.55 + 0.02), 0.95, -0.38); group.add(glassM);
+        });
+        // دستگیره
+        [-1, 1].forEach((s) => {
+          const h = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.22), chrome);
+          h.position.set(s * (bodyW * 0.5 + 0.02), 0.72, 0.15); group.add(h);
+        });
+
+        // اسپویلر پیش‌فرض برای sport/super یا خریداری‌شده
+        if (parts.spoiler || style === "sport" || style === "super") {
+          const spW = bodyW * (style === "super" ? 1.05 : 0.9);
+          const spoiler = new THREE.Mesh(new THREE.BoxGeometry(spW, 0.08, 0.35), bodyMat);
+          spoiler.position.set(0, style === "super" ? 1.15 : 1.05, bodyL * 0.42); group.add(spoiler);
+          if (style === "super" || parts.spoiler) {
+            [-1, 1].forEach((s) => {
+              const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.25, 0.08), black);
+              leg.position.set(s * spW * 0.35, 0.95, bodyL * 0.4); group.add(leg);
+            });
+          }
+        }
+        if (parts.skirts) {
+          [-1, 1].forEach((s) => {
+            const sk = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, bodyL * 0.7), black);
+            sk.position.set(s * (bodyW * 0.52), 0.28, 0); group.add(sk);
+          });
+        }
+        if (parts.hoodScoop) {
+          const scoop = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.35, 0.1, 0.5), black);
+          scoop.position.set(0, 0.7, hoodZ); group.add(scoop);
+        }
+        if (parts.stripe) {
+          const stripe = new THREE.Mesh(
+            new THREE.BoxGeometry(bodyW * 0.2, bodyH + 0.02, bodyL * 0.98),
+            new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 })
+          );
+          stripe.position.set(0, 0.52, 0); group.add(stripe);
+        }
+      }
+
+      const headMat = new THREE.MeshStandardMaterial({
+        color: 0xffffee, emissive: 0xffffcc, emissiveIntensity: isNight ? 2.8 : 0.65
+      });
+      const tailMat = new THREE.MeshStandardMaterial({
+        color: 0xff2020, emissive: 0xff0000, emissiveIntensity: isNight ? 1.5 : 0.75
+      });
+      const zFront = isBus ? -3.8 : -2.2;
+      const zBack = isBus ? 3.8 : 2.2;
+      const yLight = isBus ? 0.85 : 0.55;
+      const xLight = isBus ? 0.7 : (style === "super" ? 0.75 : 0.6);
+      [-xLight, xLight].forEach((x) => {
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.18, 0.12), headMat);
+        head.position.set(x, yLight, zFront); group.add(head);
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.16, 0.1), tailMat);
+        tail.position.set(x, yLight, zBack); group.add(tail);
+      });
+
+      const wR = isBus ? 0.42 : (style === "super" || style === "sport" ? 0.38 : 0.36);
+      const wGeo = new THREE.CylinderGeometry(wR, wR, 0.28, 16);
+      const wMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.7 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.8, roughness: 0.3 });
+      const zs = isBus ? [2.4, -2.4] : [1.35, -1.35];
+      const xs = isBus ? [1.15, -1.15] : [style === "super" ? 1.1 : 0.98, style === "super" ? -1.1 : -0.98];
+      zs.forEach((z) => xs.forEach((x) => {
+        const w = new THREE.Mesh(wGeo, wMat);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(x, isBus ? 0.42 : 0.36, z);
+        w.castShadow = true; group.add(w);
+        group.userData.wheels.push(w);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(wR * 0.5, wR * 0.5, 0.3, 12), rimMat);
+        rim.rotation.z = Math.PI / 2;
+        rim.position.set(x, isBus ? 0.42 : 0.36, z);
+        group.add(rim);
+      }));
+    }
+
+    function makeRoadGroup() {
+      const g = new THREE.Group();
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.88, metalness: 0.05 });
+      const yellow = new THREE.MeshBasicMaterial({ color: 0xffd000 });
+      const white = new THREE.MeshBasicMaterial({ color: 0xf0f0f0 });
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.75, roughness: 0.28 });
+
+      const road = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W, 0.18, SEG_LEN), roadMat);
+      road.receiveShadow = true; g.add(road);
+
+      [-1, 1].forEach((s) => {
+        const shoulder = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 0.12, SEG_LEN),
+          new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.95 })
+        );
+        shoulder.position.set(s * (ROAD_W / 2 + 0.55), 0.02, 0);
+        shoulder.receiveShadow = true; g.add(shoulder);
+      });
+
+      [-0.28, 0.28].forEach((x) => {
+        for (let j = -5; j <= 5; j++) {
+          const line = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 8), yellow);
+          line.position.set(x, 0.11, j * 11); g.add(line);
+        }
+      });
+      [4.3, -4.3].forEach((x) => {
+        for (let j = -5; j <= 5; j++) {
+          const line = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 6.5), white);
+          line.position.set(x, 0.11, j * 12); g.add(line);
+        }
+      });
+      [-1, 1].forEach((s) => {
+        const side = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, SEG_LEN), white);
+        side.position.set(s * (ROAD_W / 2 - 0.25), 0.1, 0); g.add(side);
+      });
+
+      [-1, 1].forEach((side) => {
+        for (let k = 0; k < 12; k++) {
+          const z = -SEG_LEN / 2 + k * 10 + 5;
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 0.12), railMat);
+          post.position.set(side * (ROAD_W / 2 + 2.0), 0.55, z);
+          post.castShadow = true; g.add(post);
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.18, 9.7), railMat);
+          rail.position.set(side * (ROAD_W / 2 + 2.0), 0.88, z); g.add(rail);
+          const railLow = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 9.7), railMat);
+          railLow.position.set(side * (ROAD_W / 2 + 2.0), 0.5, z); g.add(railLow);
+        }
+      });
+
+      // تابلو حد سرعت / لاین
+      for (let k = 0; k < 2; k++) {
+        const z = -SEG_LEN / 2 + 30 + k * 55;
+        const side = k % 2 === 0 ? 1 : -1;
+        const pole = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.06, 0.06, 3.2, 8),
+          new THREE.MeshStandardMaterial({ color: 0x555555 })
+        );
+        pole.position.set(side * (ROAD_W / 2 + 4.2), 1.6, z); g.add(pole);
+        const board = new THREE.Mesh(
+          new THREE.BoxGeometry(1.2, 1.2, 0.08),
+          new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.6 })
+        );
+        board.position.set(side * (ROAD_W / 2 + 4.2), 3.3, z); g.add(board);
+        const circle = new THREE.Mesh(
+          new THREE.CircleGeometry(0.45, 20),
+          new THREE.MeshBasicMaterial({ color: 0xe11d48 })
+        );
+        circle.position.set(side * (ROAD_W / 2 + 4.2), 3.35, z + side * 0.05);
+        circle.rotation.y = side > 0 ? 0 : Math.PI;
+        g.add(circle);
+      }
+
+      for (let k = 0; k < 4; k++) {
+        const z = -SEG_LEN / 2 + k * 30 + 15;
+        [-1, 1].forEach((side) => {
+          const pole = new THREE.Group();
+          const shaft = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.07, 0.1, 7.8, 8),
+            new THREE.MeshStandardMaterial({ color: 0x2a2a2a, metalness: 0.6, roughness: 0.4 })
+          );
+          shaft.position.y = 3.9; pole.add(shaft);
+          const arm = new THREE.Mesh(
+            new THREE.BoxGeometry(1.7, 0.1, 0.1),
+            new THREE.MeshStandardMaterial({ color: 0x2a2a2a, metalness: 0.6, roughness: 0.4 })
+          );
+          arm.position.set(-side * 0.75, 7.5, 0); pole.add(arm);
+          const lamp = new THREE.Mesh(
+            new THREE.SphereGeometry(0.32, 12, 12),
+            new THREE.MeshStandardMaterial({
+              color: 0xfff4c0,
+              emissive: isNight ? 0xffe9a8 : 0x554400,
+              emissiveIntensity: isNight ? 4.2 : 0.18
+            })
+          );
+          lamp.position.set(-side * 1.4, 7.35, 0); pole.add(lamp);
+          if (isNight) {
+            const glow = new THREE.Mesh(
+              new THREE.SphereGeometry(1.2, 10, 10),
+              new THREE.MeshBasicMaterial({ color: 0xffe8a0, transparent: true, opacity: 0.15, depthWrite: false })
+            );
+            glow.position.copy(lamp.position); pole.add(glow);
+          }
+          pole.position.set(side * (ROAD_W / 2 + 3.5), 0, z);
+          g.add(pole);
+        });
+      }
+      return g;
+    }
+
+    function scatterTree(t, z) {
+      t.position.set((Math.random() > 0.5 ? 1 : -1) * (19 + Math.random() * 95), 0, z);
+      t.rotation.y = Math.random() * Math.PI;
+      const s = 0.85 + Math.random() * 0.4;
+      t.scale.set(s, s, s);
+    }
+    function scatterBuilding(b, z) {
+      const h = b.userData.h || 12;
+      b.position.set((Math.random() > 0.5 ? 1 : -1) * (26 + Math.random() * 85), h / 2, z);
+    }
+    function carLength(ai) { return ai.userData.isBus ? 7.8 : 4.6; }
+    function carWidth(ai) { return ai.userData.isBus ? 2.6 : 2.1; }
+
+    function spawnAI(i, near) {
+      const isBus = Math.random() < 0.14;
+      const ai = new THREE.Group();
+      const colors = [0xcc0000, 0x0066cc, 0x222222, 0xffffff, 0xffaa00, 0x00aa55, 0x8800cc, 0x555555, 0x1a1a2e, 0xc0c0c0];
+      const styles = ["compact", "sedan", "hatch", "sport", "super"];
+      const opposite = Math.random() < 0.78;
+      const st = isBus ? "sedan" : styles[i % styles.length];
+      buildCar(ai, colors[i % colors.length], isBus, st, {});
+      const lanes = opposite ? OPPOSITE_LANES : FORWARD_LANES;
+      const lane = lanes[Math.floor(Math.random() * lanes.length)];
+      const span = near ? 50 + Math.random() * 300 : 250 + Math.random() * 2200;
+      ai.position.set(lane, 0, -span);
+      ai.userData.forward = !opposite;
+      ai.userData.baseSpeed = opposite
+        ? (isBus ? 55 + Math.random() * 25 : 70 + Math.random() * 45)
+        : (isBus ? 40 + Math.random() * 18 : 50 + Math.random() * 35);
+      ai.userData.speed = ai.userData.baseSpeed;
+      ai.userData.isBus = isBus;
+      if (opposite) ai.rotation.y = Math.PI;
+      scene.add(ai);
+      aiCars.push(ai);
+    }
+
+    function setupHeadlights() {
+      headL = new THREE.SpotLight(0xfff2d0, 5.2, 85, Math.PI / 6.5, 0.35, 1.0);
+      headR = new THREE.SpotLight(0xfff2d0, 5.2, 85, Math.PI / 6.5, 0.35, 1.0);
+      headTargetL = new THREE.Object3D();
+      headTargetR = new THREE.Object3D();
+      scene.add(headL); scene.add(headR);
+      scene.add(headTargetL); scene.add(headTargetR);
+      headL.target = headTargetL; headR.target = headTargetR;
+      fillLight = new THREE.PointLight(0xffe8b0, 1.7, 34, 1.4);
+      scene.add(fillLight);
+    }
+
+    function syncHeadlights() {
+      if (!isNight || !car || !headL) return;
+      const yaw = car.rotation.y;
+      const cos = Math.cos(yaw), sin = Math.sin(yaw);
+      function localToWorld(lx, ly, lz) {
+        return {
+          x: car.position.x + lx * cos + lz * sin,
+          y: car.position.y + ly,
+          z: car.position.z - lx * sin + lz * cos
+        };
+      }
+      const pL = localToWorld(-0.55, 0.9, -2.1);
+      const pR = localToWorld(0.55, 0.9, -2.1);
+      headL.position.set(pL.x, pL.y, pL.z);
+      headR.position.set(pR.x, pR.y, pR.z);
+      const tL = localToWorld(-1.0, 0.4, -40);
+      const tR = localToWorld(1.0, 0.4, -40);
+      headTargetL.position.set(tL.x, tL.y, tL.z);
+      headTargetR.position.set(tR.x, tR.y, tR.z);
+      const f = localToWorld(0, 3.5, -6);
+      fillLight.position.set(f.x, f.y, f.z);
+    }
+
+    function initSmoke() {
+      const n = 40;
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(n * 3);
+      const life = new Float32Array(n);
+      for (let i = 0; i < n; i++) { pos[i*3+1] = -10; life[i] = 0; }
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      smokeParticles = new THREE.Points(geo, new THREE.PointsMaterial({
+        color: 0x888888, size: 0.35, transparent: true, opacity: 0.25, depthWrite: false
+      }));
+      smokeParticles.userData.life = life;
+      smokeParticles.frustumCulled = false;
+      scene.add(smokeParticles);
+    }
+
+    function updateSmoke(delta) {
+      if (!smokeParticles || !car) return;
+      const arr = smokeParticles.geometry.attributes.position.array;
+      const life = smokeParticles.userData.life;
+      const gas = keys.w || keys.arrowup;
+      for (let i = 0; i < life.length; i++) {
+        if (life[i] > 0) {
+          life[i] -= delta;
+          arr[i*3+1] += 0.6 * delta;
+          arr[i*3] += (Math.random() - 0.5) * 0.3 * delta;
+          if (life[i] <= 0) arr[i*3+1] = -20;
+        } else if (gas && speed > 20 && Math.random() < 0.08) {
+          const yaw = car.rotation.y;
+          const bx = car.position.x + Math.sin(yaw) * 2.2;
+          const bz = car.position.z + Math.cos(yaw) * 2.2;
+          arr[i*3] = bx + (Math.random()-0.5)*0.3;
+          arr[i*3+1] = 0.3;
+          arr[i*3+2] = bz + (Math.random()-0.5)*0.3;
+          life[i] = 0.4 + Math.random() * 0.5;
+        }
+      }
+      smokeParticles.geometry.attributes.position.needsUpdate = true;
+    }
+
+    function spawnTireMark() {
+      if (!car || speed < 40) return;
+      if (Math.random() > 0.15) return;
+      const mark = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.25, 1.2),
+        new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.35, depthWrite: false })
+      );
+      mark.rotation.x = -Math.PI / 2;
+      mark.position.set(car.position.x + (Math.random()-0.5)*0.8, 0.14, car.position.z);
+      mark.rotation.z = car.rotation.y;
+      scene.add(mark);
+      tireMarks.push({ mesh: mark, age: 0 });
+      if (tireMarks.length > 40) {
+        const old = tireMarks.shift();
+        scene.remove(old.mesh);
+        old.mesh.geometry.dispose();
+      }
+    }
+
+    function updateTireMarks(delta) {
+      for (let i = tireMarks.length - 1; i >= 0; i--) {
+        tireMarks[i].age += delta;
+        tireMarks[i].mesh.material.opacity = Math.max(0, 0.35 - tireMarks[i].age * 0.08);
+        if (tireMarks[i].age > 4) {
+          scene.remove(tireMarks[i].mesh);
+          tireMarks[i].mesh.geometry.dispose();
+          tireMarks.splice(i, 1);
+        }
+      }
+    }
+
+    function updateMissions() {
+      let changed = false;
+      missions.forEach((m) => {
+        if (m.done) return;
+        if (m.type === "nocash") m.progress = Math.max(m.progress, distance - lastCrashDistance);
+        else if (m.type === "dist") m.progress = Math.max(m.progress, distance);
+        else if (m.type === "speed") m.progress = Math.max(m.progress, speed);
+        else if (m.type === "earn") m.progress = Math.max(m.progress, sessionEarned);
+        else if (m.type === "night") { if (isNight) m.progress = Math.max(m.progress, distance); }
+        else if (m.type === "nearmiss") m.progress = Math.max(m.progress, runNearMiss);
+        if (m.progress >= m.target) {
+          m.done = true; const r = m.reward || 2000; money += r; changed = true;
+          showReward(`ماموریت انجام شد +$${r.toLocaleString()}`);
+        }
+      });
+      if (changed) { tryRepayLoan(); save(); renderMissions(); updateWalletUI(); }
+    }
+
+    function initGame() {
+      scene = new THREE.Scene();
+      if (isNight) {
+        scene.fog = new THREE.FogExp2(0x1a2740, 0.00155);
+        scene.background = new THREE.Color(0x1a2740);
+      } else if (weather === "rainy") {
+        scene.fog = new THREE.FogExp2(0x5a6a7a, 0.00215);
+        scene.background = new THREE.Color(0x4a5a6a);
+      } else if (weather === "cloudy") {
+        scene.fog = new THREE.FogExp2(0x7a8a9a, 0.0021);
+        scene.background = new THREE.Color(0x6a7a8a);
+      } else {
+        scene.fog = new THREE.FogExp2(0x87ceeb, 0.002);
+        scene.background = new THREE.Color(0x5eb8ff);
+      }
+
+      camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 2500);
+      camera.position.set(FORWARD_LANES[0], 6, 14);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(quality === "low" ? 1 : Math.min(devicePixelRatio, quality === "medium" ? 1.5 : 2));
+      renderer.shadowMap.enabled = quality !== "low";
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = isNight ? 1.32 : 1.28;
+      document.getElementById("game").appendChild(renderer.domElement);
+
+      if (isNight) {
+        scene.add(new THREE.AmbientLight(0xb0c4de, 0.55));
+        scene.add(new THREE.HemisphereLight(0x6a8ec8, 0x1a2a1a, 0.65));
+        const moonDir = new THREE.DirectionalLight(0xc8d8ff, 0.48);
+        moonDir.position.set(-60, 80, -40); scene.add(moonDir);
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(5, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfff8e8 }));
+        moon.position.set(-90, 75, -160); scene.add(moon);
+      } else {
+        scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+        scene.add(new THREE.HemisphereLight(0x9fd4ff, 0x1a3a1a, 0.55));
+        const sun = new THREE.DirectionalLight(0xfff4e0, 1.55);
+        sun.position.set(70, 110, 50); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+        const sc = sun.shadow.camera; sc.left = -60; sc.right = 60; sc.top = 60; sc.bottom = -60; sc.near = 10; sc.far = 300;
+        sc.updateProjectionMatrix();
+        scene.add(sun); scene.add(sun.target);
+        sunLight = sun;
+      }
+
+      ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(1000, 1800),
+        new THREE.MeshStandardMaterial({ color: isNight ? 0x1a3d22 : 0x2d8a3e, roughness: 0.95 })
+      );
+      ground.rotation.x = -Math.PI / 2; ground.position.y = -0.22; ground.receiveShadow = true;
+      scene.add(ground);
+
+      roadSegments = [];
+      for (let i = 0; i < NUM_SEG; i++) {
+        const g = makeRoadGroup();
+        g.position.z = -i * SEG_LEN;
+        scene.add(g); roadSegments.push(g);
+      }
+
+      trees = [];
+      for (let i = 0; i < (quality === "low" ? 60 : quality === "medium" ? 120 : 180); i++) {
+        const t = new THREE.Group();
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.3, 2.6 + Math.random(), 7),
+          new THREE.MeshStandardMaterial({ color: 0x4a2f1a, roughness: 0.9 })
+        );
+        trunk.position.y = 1.35; t.add(trunk);
+        const leafColor = isNight ? 0x0d3d10 : [0x187018, 0x228B22, 0x2e8b2e][i % 3];
+        const leaf = new THREE.Mesh(
+          new THREE.ConeGeometry(1.3 + Math.random() * 0.5, 3.0 + Math.random(), 7),
+          new THREE.MeshStandardMaterial({ color: leafColor, roughness: 0.85 })
+        );
+        leaf.position.y = 3.3; t.add(leaf);
+        scatterTree(t, -Math.random() * NUM_SEG * SEG_LEN);
+        scene.add(t); trees.push(t);
+      }
+
+      buildings = [];
+      for (let i = 0; i < (quality === "low" ? 20 : quality === "medium" ? 40 : 55); i++) {
+        const h = 9 + Math.random() * 24, w = 5 + Math.random() * 9;
+        const b = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, w * 0.8),
+          new THREE.MeshStandardMaterial({
+            color: [0x5a5a5a, 0x6b6b6b, 0x4a4a4a, 0x6a5030, 0x3a4a5a, 0x555560][i % 6],
+            roughness: 0.8, metalness: 0.1
+          })
+        );
+        b.userData.h = h; b.castShadow = true; b.receiveShadow = true;
+        scatterBuilding(b, -Math.random() * NUM_SEG * SEG_LEN);
+        scene.add(b); buildings.push(b);
+      }
+
+      const cData = carsData[currentCarIndex];
+      car = new THREE.Group();
+      buildCar(car, playerColor || cData.color, false, cData.style, getParts(currentCarIndex));
+      car.position.set(FORWARD_LANES[0], 0, 0);
+      scene.add(car);
+
+      if (isNight) setupHeadlights();
+      initSmoke();
+
+      aiCars = [];
+      const count = Math.round((trafficLevel === "low" ? 48 : trafficLevel === "high" ? 140 : 90) * (quality === "low" ? 0.5 : quality === "medium" ? 0.75 : 1));
+      for (let i = 0; i < count; i++) spawnAI(i, i < count * 0.35);
+      separateAICars(true);
+
+      if (weather === "rainy") {
+        const n = 2800;
+        const geo = new THREE.BufferGeometry();
+        const pos = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+          pos[i*3] = (Math.random()-0.5)*70;
+          pos[i*3+1] = Math.random()*40;
+          pos[i*3+2] = (Math.random()-0.5)*90;
+        }
+        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        rainParticles = new THREE.Points(geo, new THREE.PointsMaterial({
+          color: 0xbcdcff, size: 0.16, transparent: true, opacity: 0.5
+        }));
+        scene.add(rainParticles);
+      } else rainParticles = null;
+
+      speed = 0; distance = 0; wheelAngle = 0; crashCooldown = 0; lastRewardKm = 0;
+      nitro = 1; combo = 0; comboT = 0; shakeT = 0; paused = false; runNearMiss = 0;
+      lastTime = performance.now();
+    }
+
+    function separateAICars(hard = false) {
+      for (let i = 0; i < aiCars.length; i++) {
+        for (let j = i + 1; j < aiCars.length; j++) {
+          const a = aiCars[i], b = aiCars[j];
+          if (a.userData.forward !== b.userData.forward) continue;
+          if (Math.abs(a.position.x - b.position.x) > 2.2) continue;
+          const minGap = (carLength(a) + carLength(b)) * 0.55 + 2.5;
+          const dz = a.position.z - b.position.z;
+          if (Math.abs(dz) < minGap) {
+            const push = (minGap - Math.abs(dz)) * 0.5 + 0.2;
+            if (dz >= 0) { a.position.z += push; b.position.z -= push; }
+            else { a.position.z -= push; b.position.z += push; }
+            if (!hard) {
+              const front = (a.userData.forward ? a.position.z < b.position.z : a.position.z > b.position.z) ? a : b;
+              const back = front === a ? b : a;
+              back.userData.speed = Math.min(back.userData.speed, front.userData.speed * 0.92);
+            }
+          }
+        }
+      }
+    }
+
+    function update(delta) {
+      if (!gameStarted || !car) return;
+      if (crashCooldown > 0) crashCooldown -= delta;
+
+      const c = carsData[currentCarIndex];
+      const accelMul = needsRepair ? 0.25 : 1;
+      const maxMul = needsRepair ? 0.35 : 1;
+      const brakeMul = needsRepair ? 0.5 : 1;
+
+      if (keys.w || keys.arrowup) speed += c.accel * accelMul * delta * 11;
+      nitroOn = hasNitro() && !!keys.shift && nitro > 0.02 && speed > 20 && !needsRepair;
+      if (nitroOn) { speed += c.accel * 1.6 * delta * 11; nitro = Math.max(0, nitro - delta * 0.25); }
+      else nitro = Math.min(1, nitro + delta * 0.02);
+      if (keys.s || keys.arrowdown) speed -= (c.brake || 55) * brakeMul * (weather === "rainy" ? 0.8 : 1) * delta;
+      speed -= (4 + speed * 0.012) * delta;
+      speed = Math.max(0, Math.min(c.maxSpeed * maxMul * (nitroOn ? 1.25 : 1), speed));
+
+      const yawRate = (weather === "rainy" ? 0.78 : 1) * c.handling * 0.55 * (0.35 + Math.min(speed / Math.max(c.maxSpeed * maxMul, 1), 1) * 0.65);
+      if (keys.a || keys.arrowleft) car.rotation.y += yawRate * delta;
+      else if (keys.d || keys.arrowright) car.rotation.y -= yawRate * delta;
+      else car.rotation.y *= 0.9;
+      car.rotation.y = Math.max(-0.55, Math.min(0.55, car.rotation.y));
+
+      const move = speed * delta * 0.16;
+      const yaw = car.rotation.y;
+      car.position.x += -Math.sin(yaw) * move;
+      car.position.z += -Math.cos(yaw) * move;
+      distance += move * 0.05;
+
+      // سوخت: هر FUEL_RANGE_KM کیلومتر یک باک کامل
+      if (move > 0) {
+        const kmDelta = move * 0.05;
+        fuel -= kmDelta / FUEL_RANGE_KM;
+        if (fuel < 0) fuel = 0;
+        if (fuel <= 0) { openFuelModal(); return; }
+      }
+      car.position.x = Math.max(-ROAD_W / 2 + 1.5, Math.min(ROAD_W / 2 - 1.5, car.position.x));
+
+      wheelAngle += move * 2.6;
+      if (car.userData.wheels) car.userData.wheels.forEach((w) => { w.rotation.x = -wheelAngle; });
+
+      // پاداش هر ۵ کم
+      if (distance - lastRewardKm >= REWARD_EVERY_KM) {
+        const times = Math.floor((distance - lastRewardKm) / REWARD_EVERY_KM);
+        const gain = times * REWARD_AMOUNT;
+        money += gain; sessionEarned += gain;
+        lastRewardKm += times * REWARD_EVERY_KM;
+        save();
+        showReward(`+$${gain.toLocaleString()}`);
+        tryRepayLoan();
+      }
+
+      if (distance > bestDistance) bestDistance = distance;
+
+      comboT -= delta; if (comboT <= 0) combo = 0;
+      if (!engineOsc) startEngine();
+      updateEngine();
+      updateMissions();
+      updateSmoke(delta);
+      spawnTireMark();
+      updateTireMarks(delta);
+
+      for (let i = 0; i < aiCars.length; i++) {
+        const ai = aiCars[i];
+        ai.userData.speed += (ai.userData.baseSpeed - ai.userData.speed) * Math.min(1, delta * 1.5);
+        const forward = !!ai.userData.forward;
+        const spd = ai.userData.speed;
+        ai.position.z += (forward ? -1 : 1) * spd * delta * 0.16;
+
+        if (forward && (ai.position.z > car.position.z + 50 || ai.position.z < car.position.z - 1400)) {
+          ai.position.z = car.position.z - (80 + Math.random() * 900);
+          ai.position.x = FORWARD_LANES[Math.floor(Math.random() * FORWARD_LANES.length)];
+          ai.userData.speed = ai.userData.baseSpeed;
+        }
+        if (!forward && (ai.position.z > car.position.z + 40 || ai.position.z < car.position.z - 1600)) {
+          ai.position.z = car.position.z - (100 + Math.random() * 1100);
+          ai.position.x = OPPOSITE_LANES[Math.floor(Math.random() * OPPOSITE_LANES.length)];
+          ai.userData.speed = ai.userData.baseSpeed;
+        }
+        if (ai.userData.wheels) ai.userData.wheels.forEach((w) => { w.rotation.x -= spd * delta * 2.2; });
+        const ndx = Math.abs(car.position.x - ai.position.x), ndz = Math.abs(car.position.z - ai.position.z);
+        if (ndz > 14) ai.userData.nm = false;
+        else if (!ai.userData.nm && ndz < 4 && ndx < 4.8 && ndx > 1.2 && speed > 60) { ai.userData.nm = true; onNearMiss(); }
+      }
+
+      separateAICars(false);
+
+      if (crashCooldown <= 0) {
+        for (let i = 0; i < aiCars.length; i++) {
+          const ai = aiCars[i];
+          const dx = car.position.x - ai.position.x;
+          const dz = car.position.z - ai.position.z;
+          const hx = (carWidth(ai) + 1.95) * 0.48;
+          const hz = (carLength(ai) + 4.4) * 0.48;
+          if (Math.abs(dx) < hx && Math.abs(dz) < hz && speed > 12) {
+            speed = 0; crashCooldown = 1.5; openCrashModal(); return;
+          }
+        }
+      }
+
+      const first = roadSegments[0];
+      if (first && first.position.z > car.position.z + SEG_LEN * 2) {
+        const last = roadSegments[roadSegments.length - 1];
+        first.position.z = last.position.z - SEG_LEN;
+        roadSegments.shift(); roadSegments.push(first);
+      }
+
+      const loop = NUM_SEG * SEG_LEN;
+      trees.forEach((t) => { if (t.position.z > car.position.z + 160) scatterTree(t, t.position.z - loop); });
+      buildings.forEach((b) => { if (b.position.z > car.position.z + 180) scatterBuilding(b, b.position.z - loop); });
+      if (ground) { ground.position.x = car.position.x; ground.position.z = car.position.z - 200; }
+      if (sunLight) {
+        sunLight.position.set(car.position.x + 70, 110, car.position.z + 50);
+        sunLight.target.position.set(car.position.x, 0, car.position.z);
+      }
+      if (rainParticles) {
+        const arr = rainParticles.geometry.attributes.position.array;
+        for (let i = 0; i < arr.length; i += 3) {
+          arr[i+1] -= 22 * delta;
+          if (arr[i+1] < 0) arr[i+1] = 36;
+        }
+        rainParticles.geometry.attributes.position.needsUpdate = true;
+        rainParticles.position.set(car.position.x, 0, car.position.z);
+      }
+
+      syncHeadlights();
+      paintHud();
+      const nowMs = performance.now();
+      if (nowMs - lastSaveAt > 3000) { lastSaveAt = nowMs; save(); }
+
+      // لرزش خفیف دوربین با سرعت
+      const shake = speed > 80 ? (Math.random() - 0.5) * 0.04 * (speed / 150) : 0;
+      const behind = 12 + speed * 0.012;
+      camera.position.x += (car.position.x + Math.sin(car.rotation.y) * 1.2 + shake - camera.position.x) * 0.12;
+      camera.position.y += (5.4 + speed * 0.008 + Math.abs(shake) - camera.position.y) * 0.1;
+      camera.position.z += (car.position.z + behind - camera.position.z) * 0.12;
+      camera.lookAt(car.position.x, 1.2, car.position.z - 16);
+      camera.fov += ((nitroOn ? 68 : 58) - camera.fov) * 0.1;
+      camera.updateProjectionMatrix();
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (!renderer || !scene || !camera) return;
+      const delta = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+      lastTime = now;
+      if (gameStarted && !paused) update(delta);
+      let ox = 0, oy = 0;
+      if (shakeT > 0) { shakeT -= delta; ox = (Math.random() - 0.5) * 1.2 * shakeT; oy = (Math.random() - 0.5) * 0.8 * shakeT; }
+      camera.position.x += ox; camera.position.y += oy;
+      renderer.render(scene, camera);
+      camera.position.x -= ox; camera.position.y -= oy;
+    }
+    requestAnimationFrame(animate);
+
+    window.addEventListener("resize", () => {
+      if (!camera || !renderer) return;
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+      const box = document.getElementById("previewBox");
+      if (previewRenderer && box.clientWidth) {
+        previewRenderer.setSize(box.clientWidth, box.clientHeight);
+        previewCam.aspect = box.clientWidth / Math.max(box.clientHeight, 1);
+        previewCam.updateProjectionMatrix();
+      }
+    });
+
+    loadSave();
+    renderWeekly();
+    setTimeout(initPreview, 100);
+  </script>
+</body>
+</html>
