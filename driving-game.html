@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رانندگی بی‌نهایت - ۴ لاین</title>
+  <title>Driving simulator</title>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -482,14 +482,14 @@
     const OPPOSITE_LANES = [-2.2, -6.4];
     const SEG_LEN = 120;
     const NUM_SEG = 32;
-    const REPAIR_COST = 12000;
+    const REPAIR_COST = 15000;
     const CRASHES_BEFORE_REPAIR = 10;
-    const FUEL_COST = 3000;
+    const FUEL_COST = 4000;
     const FUEL_RANGE_KM = 60; // هر ۲۰۰۰۰ متر
     const REWARD_EVERY_KM = 10;
     const REWARD_AMOUNT = 900;
-    const LOAN_AMOUNT = 5000;  // مبلغ وام دریافتی
-    const LOAN_REPAY = 5500;   // مبلغ بازپرداخت (با سود)
+    const LOAN_AMOUNT = 10000;  // مبلغ وام دریافتی
+    const LOAN_REPAY = 12000;   // مبلغ بازپرداخت (با سود)
 
     function fuelCost() { return Math.max(0, Math.round(FUEL_COST * (1 - Math.min(1, Math.max(0, fuel))) / 10) * 10); }
     let runNearMiss = 0;
@@ -501,7 +501,7 @@
     let missions = [];
     let missionDate = "";
     let fuel = 0; // 0..1 — بدون خرید بنزین بازی شروع نمی‌شود
-    let loanDebt = 0; // اگر >0 باشد بازیکن بدهکار است (معمولاً 5500)
+    let loanDebt = 0; // اگر >0 باشد بازیکن بدهکار است (معمولاً 12000)
     let weeklyClaims = {}; // { "2026-11-27": true, ... }
     let speed = 0, distance = 0, lastTime = performance.now();
     let lastRewardKm = 0, wheelAngle = 0;
